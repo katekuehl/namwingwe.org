@@ -1,94 +1,62 @@
 # Namwingwe TechRise
 
-Website for [Namwingwe TechRise](https://namwingwetechrise.org) — empowering Ugandan women with hands-on training in web development, graphic design, and UI/UX design.
+Website for [Namwingwe TechRise](https://namwingwe.org), a training and mentorship program in Kampala that helps Ugandan women build careers in tech. Courses cover web development, graphic design, UI/UX design and website design.
 
-## Tech Stack
+**Live site:** [namwingwe.org](https://namwingwe.org)
 
-- **React 18** + **TypeScript**
-- **Vite** — build tooling
-- **Tailwind CSS** + **shadcn/ui** — styling and components
-- **Supabase** — contact form and newsletter submissions
-- **Framer Motion** — animations
-- **React Router** — client-side routing
+## What's in it
 
-## Getting Started
+- Home page with programs, portfolio, testimonials and FAQ
+- A page for each of the four courses
+- Blog with student stories
+- Contact form and newsletter signup, stored in Supabase
 
-**Prerequisites:** Node.js 18+ and npm
+## Tech stack
+
+React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, Framer Motion and Supabase.
+
+## Run it locally
+
+You need Node.js 20 or later (the deploy workflow uses 24).
 
 ```sh
-# Clone the repo
 git clone https://github.com/katekuehl/namwingwe.org.git
 cd namwingwe.org
-
-# Install dependencies
 npm install
-
-# Copy the environment file and fill in your Supabase credentials
-cp .env.example .env
-
-# Start the dev server at http://localhost:8080
-npm run dev
+cp .env.example .env # then add your Supabase values
+npm run dev # http://localhost:8080
 ```
 
-## Environment Variables
-
-Create a `.env` file from `.env.example`:
-
-| Variable | Description |
+| Variable | What it is |
 |---|---|
-| `VITE_SUPABASE_URL` | Your Supabase project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon/public key |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable (anon) key |
 
-## Scripts
+Other scripts: `npm run build`, `npm run preview`, `npm run lint`, `npm run test`.
 
-```sh
-npm run dev       # Dev server with HMR
-npm run build     # Production build
-npm run preview   # Preview the production build locally
-npm run lint      # ESLint
-npm run test      # Run tests (Vitest)
-```
+## Edit the content
 
-## Deployment
+Most text doesn't need a code change beyond these two files:
 
-The site deploys automatically to GitHub Pages via GitHub Actions on every push to `main`.
+- `src/data/content.ts`: programs, testimonials, FAQ, contact details and social links
+- `src/data/blogPosts.ts`: blog posts
 
-**Required GitHub repository secrets:**
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-
-To enable Pages: repo **Settings → Pages → Source → GitHub Actions**
+Page sections are in `src/components/sections/` and course pages are in `src/pages/`.
 
 ## Database
 
-Supabase migrations live in `supabase/migrations/`. Run them with the Supabase CLI:
+Migrations are in `supabase/migrations/`. Apply them with `supabase db push`.
 
-```sh
-supabase db push
-```
+| Table | Purpose |
+|---|---|
+| `contact_submissions` | Contact form messages. Anyone can submit; only admins can read. |
+| `newsletter_subscribers` | Newsletter signups. Anyone can submit; only admins can read. |
+| `user_roles` | Who is an admin |
 
-The schema includes:
-- `contact_submissions` — contact form entries (admin-only read)
-- `newsletter_subscribers` — newsletter signups (admin-only read)
-- `user_roles` — role-based access control
+## Deployment
 
-## Project Structure
-
-```
-src/
-├── assets/          # Images and static files
-├── components/
-│   ├── layout/      # Header, Footer
-│   ├── sections/    # Page sections (Hero, About, Contact…)
-│   └── ui/          # shadcn/ui primitives
-├── data/            # Site content and blog posts
-├── hooks/           # Custom React hooks
-├── integrations/    # Supabase client and types
-├── pages/           # Route-level page components
-└── lib/             # Utility functions
-```
+Every push to `main` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy.yml`). The repo needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Actions secrets. The custom domain is set in `public/CNAME`.
 
 ## Contact
 
-**Namwingwe TechRise** · Kampala, Uganda  
-namwingwetechrise@gmail.com · +256 786 946529
+namwingwetechrise@gmail.com · [Instagram](https://www.instagram.com/namwingwe_techrise/) · [LinkedIn](https://www.linkedin.com/in/namwingwe-techrise/)
