@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Award, Users, Building, Star } from "lucide-react";
+import { Award, Building } from "lucide-react";
 
 const partners = [
   { name: "MTN Uganda", icon: Building },
