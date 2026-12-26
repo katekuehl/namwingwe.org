@@ -39,7 +39,7 @@ const BlogPost = () => {
           text: post.excerpt,
           url: window.location.href,
         });
-      } catch (err) {
+      } catch {
         console.log("Share cancelled");
       }
     }

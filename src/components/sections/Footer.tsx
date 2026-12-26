@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { siteContent } from "@/data/content";
 import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
