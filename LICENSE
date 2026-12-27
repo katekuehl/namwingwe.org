@@ -1,0 +1,13 @@
+All rights reserved.
+
+This website was built by Kate Kuehl for Namwingwe TechRise. The code is public
+so that people can read it. It is not open source.
+
+The name, logo, text and photos belong to Namwingwe TechRise or to the people
+who provided them.
+
+You may not copy, change, publish or reuse the code or the content without
+written permission. To ask, write to namwingwetechrise@gmail.com.
+
+Open-source software used here keeps its own license, including the shadcn/ui
+components in src/components/ui (MIT) and the packages listed in package.json.
