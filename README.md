@@ -60,3 +60,7 @@ Every push to `main` builds the site and deploys it to GitHub Pages (`.github/wo
 ## Contact
 
 namwingwetechrise@gmail.com · [Instagram](https://www.instagram.com/namwingwe_techrise/) · [LinkedIn](https://www.linkedin.com/in/namwingwe-techrise/)
+
+## License
+
+All rights reserved. This site was built for Namwingwe TechRise and is not open source. See [LICENSE](LICENSE).
