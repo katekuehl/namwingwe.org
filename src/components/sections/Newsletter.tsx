@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { isRateLimited } from "./formGuard";
+import { HoneypotField } from "./HoneypotField";
 
 const emailSchema = z
   .string()
@@ -18,6 +20,7 @@ export const Newsletter = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +29,13 @@ export const Newsletter = () => {
     const result = emailSchema.safeParse(email);
     if (!result.success) {
       setError(result.error.errors[0].message);
+      return;
+    }
+
+    // Filled in by a bot: look like it worked, but save nothing.
+    if (honeypot) {
+      toast({ title: "You're subscribed!", description: "Thanks for joining our newsletter." });
+      setEmail("");
       return;
     }
 
@@ -43,6 +53,14 @@ export const Newsletter = () => {
           description: "This email is already on our list. Thank you!",
         });
         setEmail("");
+        return;
+      }
+      if (isRateLimited(insertError)) {
+        toast({
+          title: "Lots of sign-ups right now",
+          description: "Please try again in a few minutes.",
+          variant: "destructive",
+        });
         return;
       }
       toast({
@@ -91,8 +109,9 @@ export const Newsletter = () => {
 
             <form
               onSubmit={handleSubmit}
-              className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+              className="relative flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
             >
+              <HoneypotField value={honeypot} onChange={setHoneypot} />
               <div className="flex-1">
                 <Input
                   type="email"

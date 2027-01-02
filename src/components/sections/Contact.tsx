@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { siteContent } from "@/data/content";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { isRateLimited } from "./formGuard";
+import { HoneypotField } from "./HoneypotField";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
@@ -21,6 +23,7 @@ export const Contact = () => {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -47,6 +50,20 @@ export const Contact = () => {
       return;
     }
 
+    const thanks = () => {
+      toast({
+        title: "Message sent!",
+        description: "Thank you for reaching out. We'll get back to you soon.",
+      });
+      setFormData({ name: "", email: "", message: "" });
+    };
+
+    // Filled in by a bot: look like it worked, but send nothing.
+    if (honeypot) {
+      thanks();
+      return;
+    }
+
     setIsSubmitting(true);
 
     const { error } = await supabase.from("contact_submissions").insert({
@@ -56,6 +73,15 @@ export const Contact = () => {
     });
 
     setIsSubmitting(false);
+
+    if (isRateLimited(error)) {
+      toast({
+        title: "Too many messages",
+        description: "We've received several messages from you recently. Please try again later, or email us directly.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     if (error) {
       console.error("Contact form insert error:", error);
@@ -67,12 +93,7 @@ export const Contact = () => {
       return;
     }
 
-    toast({
-      title: "Message sent!",
-      description: "Thank you for reaching out. We'll get back to you soon.",
-    });
-
-    setFormData({ name: "", email: "", message: "" });
+    thanks();
   };
 
   const socialLinks = [
@@ -167,6 +188,7 @@ export const Contact = () => {
           >
             <form onSubmit={handleSubmit} className="relative bg-gradient-to-br from-card via-card to-primary/5 rounded-3xl p-8 border border-border shadow-soft overflow-hidden">
               <div className="absolute -top-16 -right-16 w-40 h-40 blob bg-primary/15 blur-2xl animate-blob-morph pointer-events-none" />
+              <HoneypotField value={honeypot} onChange={setHoneypot} />
               <div className="space-y-6">
                 <div>
                   <Label htmlFor="name" className="text-foreground">
